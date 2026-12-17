@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm vocab check</title>
+<meta name="claude:search" content="An interactive vocabulary quiz built from a midterm English test page. Learners answer 18 multiple-choice questions on word meanings and fill-in-the-blank sentences, get instant feedback with Chinese meanings, and see a score and review list at the end. Soft pink sky style with clouds, like a flashcard or practice quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde7ef,#24141d);--card:light-dark(#ffffff,#33202b);--ink:light-dark(#3a1f2c,#fbe9f0);--soft:light-dark(#8a5a6e,#d9adc0);--pink:light-dark(#e8508a,#ff7aab);--sky:light-dark(#cfe6fb,#2b3550);--line:light-dark(#f3c6d7,#5a3646);--ok:light-dark(#1f8a5b,#5fd49c);--bad:light-dark(#c8371e,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(180deg,var(--sky),var(--bg));padding:28px 16px 8px;position:relative;overflow:hidden}
+header .in{max-width:720px;margin:0 auto;position:relative;z-index:1}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;color:var(--soft)}
+.clouds{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.clouds ellipse{fill:light-dark(#fff,#4a3040)}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.clouds g{animation:drift 9s ease-in-out infinite alternate}
+</style>
+<header>
+<svg class="clouds" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g><ellipse cx="640" cy="60" rx="70" ry="26"/><ellipse cx="690" cy="48" rx="46" ry="30"/><ellipse cx="600" cy="50" rx="36" ry="22"/></g>
+<g style="animation-duration:12s"><ellipse cx="120" cy="150" rx="80" ry="22"/><ellipse cx="160" cy="138" rx="44" ry="26"/></g>
+<g style="animation-duration:15s"><ellipse cx="420" cy="30" rx="50" ry="16"/><ellipse cx="450" cy="22" rx="30" ry="18"/></g>
+</svg>
+<div class="in">
+<h1>Midterm vocab check</h1>
+<p>18 words from your midterm (Part II &amp; Cloze). Pick the best answer — you'll see why right away.</p>
+</div>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+.bar{height:12px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin:8px 2px 14px}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 10px 30px light-dark(#e8508a22,#0006)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:light-dark(#fde7ef,#4a2a3a);color:var(--pink);margin-bottom:10px}
+.q{font-size:clamp(21px,4vw,26px);line-height:1.3;margin:0 0 18px}
+.q b{color:var(--pink)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;min-height:52px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:transparent;transition:transform .1s,border-color .2s}
+.opt:hover:not(:disabled){border-color:var(--pink);transform:translateY(-1px)}
+.opt span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:light-dark(#fde7ef,#4a2a3a);font-weight:700}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f6ee,#1d3a2d)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fdecea,#45221c)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;background:light-dark(#fff6fa,#2a1822);border:1px dashed var(--line);display:none}
+.fb.show{display:block}
+.fb strong{display:block;margin-bottom:4px}
+.fb .y{color:var(--ok)}.fb .n{color:var(--bad)}
+.next{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--pink);color:#fff;font-weight:700;font-size:18px;display:none}
+.next.show{display:block}
+</style>
+<main id="app">
+<div class="bar"><i id="bar"></i></div>
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<div class="card" id="card"></div>
+</main>
+
+<style>
+.res h2{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 6px}
+.big{font-family:Fredoka,sans-serif;font-size:64px;line-height:1;color:var(--pink);margin:10px 0}
+.rev{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.rev li{padding:10px 14px;border-radius:14px;background:light-dark(#fff6fa,#2a1822);border-inline-start:5px solid var(--bad)}
+.rev b{color:var(--pink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row button{flex:1 1 200px;min-height:52px;border-radius:16px;border:2px solid var(--pink);background:transparent;font-weight:700}
+.row button.main{background:var(--pink);color:#fff}
+</style>
+
+<script>
+{
+const Q=[
+// Part 1: meanings
+{t:"Meaning",q:"The <b>underlying</b> meaning of a story is…",o:["the meaning hidden beneath the surface","the meaning written on the cover","a fake meaning","a meaning from overseas"],a:0,e:"underlying 潛在的、根本的 — the deeper idea that is not said directly."},
+{t:"Meaning",q:"<b>Considerable</b> effort means…",o:["a small effort","a large amount of effort","a scary effort","an original effort"],a:1,e:"considerable 相當大的、可觀的 — make considerable efforts 付出很大的努力."},
+{t:"Meaning",q:"A baby with <b>expressive</b> cries…",o:["cries very quietly","cries in a democratic way","shows its feelings clearly","cries like before"],a:2,e:"expressive 富有表情的、善於表達的 — you can tell what it feels."},
+{t:"Meaning",q:"If someone <b>vandalized</b> a car, he…",o:["washed it","bought it","drove it far away","damaged it on purpose"],a:3,e:"vandalize 蓄意破壞（公物）= destroy on purpose."},
+{t:"Meaning",q:"<b>Relief</b> materials after an earthquake are…",o:["food, water and supplies to help people","building tools for new houses","motor parts","solid rocks"],a:0,e:"relief 救援、救濟 — relief supplies 救援物資."},
+{t:"Meaning",q:"Dogs have <b>keen</b> noses. <i>Keen</i> here means…",o:["tired","very sharp and strong","dirty","tiny"],a:1,e:"keen 敏銳的 — keen sense of smell 敏銳的嗅覺."},
+{t:"Meaning",q:"A popular <b>destination</b> is…",o:["a place people often go to","a kind of book","a new author","a destroyed building"],a:0,e:"destination 目的地 — a tourist destination 觀光景點."},
+{t:"Meaning",q:"The police found the <b>prime suspect</b>. That is…",o:["the police chief","the main person they think did the crime","a witness","the victim"],a:1,e:"prime suspect 頭號嫌疑犯 — prime 主要的."},
+// Part 2: new sentences
+{t:"New sentence",m:1,q:"The old temple has tall red <b>____</b> holding up the roof.",o:["gestures","elections","columns","editors"],a:2,e:"column 柱子 — wooden columns 木柱. (Midterm Q14)"},
+{t:"New sentence",m:1,q:"My grandma <b>____</b> this night market — she goes there every weekend.",o:["pretends","frequents","replaces","connects"],a:1,e:"frequent (v.) 常去、經常光顧. As a verb it is pronounced fre-QUENT. (Midterm Q15)"},
+{t:"New sentence",m:1,q:"He broke her phone, so she ate his dessert out of <b>____</b>.",o:["security","agriculture","collection","spite"],a:3,e:"out of spite 出於惡意、故意報復. (Midterm Q17)"},
+{t:"New sentence",m:1,q:"Mom <b>____</b> out the pizza so everyone got two slices.",o:["portioned","appeared","shortened","detected"],a:0,e:"portion out 分配、分成份. (Midterm Q20)"},
+{t:"New sentence",q:"The test results <b>____</b> that she was the best student in class.",o:["apologized","spilled","confirmed","enabled"],a:2,e:"confirm 證實、確認."},
+{t:"New sentence",m:1,q:"A dog's nose is <b>____</b> more sensitive than a human's.",o:["very","so","such","far"],a:3,e:"far + comparative 遠遠更… (far better, far more). 'very more' is wrong! (Midterm Q23)"},
+{t:"New sentence",m:1,q:"At international schools, students are <b>____</b> English every day.",o:["exposed to","packed up","turned out","managed to"],a:0,e:"be exposed to 接觸到、暴露於. (Midterm Q27)"},
+{t:"New sentence",q:"The game was cancelled <b>____</b> the heavy rain.",o:["because","due to","despite","though"],a:1,e:"due to + noun 由於. 'because' needs a full sentence (because it rained)."},
+{t:"New sentence",q:"Can you help me <b>____</b> my lost keys? I can't find them anywhere.",o:["locate","alert","reward","behave"],a:0,e:"locate 找到…的位置."},
+{t:"New sentence",q:"The city has <b>____</b> war on trash by adding more recycling bins.",o:["clothed","waged","sunk","explored"],a:1,e:"wage war on 對…發動戰爭／全力對抗."}
+];
+const L="ABCD";
+let S={i:0,score:0,picked:null,wrong:[]};
+const $=id=>document.getElementById(id);
+const save=()=>window.claude?.hot?.snapshot?.(()=>S);
+function draw(){
+  if(S.i>=Q.length) return result();
+  const x=Q[S.i];
+  $("bar").style.width=(S.i/Q.length*100)+"%";
+  $("count").textContent="Question "+(S.i+1)+" of "+Q.length;
+  $("score").textContent="Score "+S.score;
+  const done=S.picked!==null;
+  $("card").innerHTML=`<div class="tag">${x.t}${x.m?" · midterm review":""}</div>
+  <p class="q">${x.q}</p>
+  <div class="opts">${x.o.map((o,k)=>`<button class="opt${done&&k===x.a?" ok":""}${done&&k===S.picked&&k!==x.a?" bad":""}" data-k="${k}" ${done?"disabled":""}><span>${L[k]}</span>${o}</button>`).join("")}</div>
+  <div class="fb${done?" show":""}">${done?`<strong class="${S.picked===x.a?"y":"n"}">${S.picked===x.a?"Nice, that's right!":"Not quite — the answer is "+L[x.a]+"."}</strong>${x.e}`:""}</div>
+  <button class="next${done?" show":""}" id="next">${S.i===Q.length-1?"See my score":"Next"}</button>`;
+}
+function result(){
+  $("bar").style.width="100%";
+  $("count").textContent="Finished";$("score").textContent="";
+  const pct=Math.round(S.score/Q.length*100);
+  const msg=pct===100?"Perfect! Every word is yours.":pct>=80?"Great job — almost there!":pct>=60?"Good work. Review the words below.":"Keep going — practice makes progress!";
+  $("card").innerHTML=`<div class="res"><h2>${msg}</h2><div class="big">${S.score} / ${Q.length}</div>
+  ${S.wrong.length?`<p>Words to review:</p><ul class="rev">${S.wrong.map(k=>`<li>${Q[k].e}</li>`).join("")}</ul>`:""}
+  <div class="row">${S.wrong.length?`<button class="main" id="retry">Retry missed words</button>`:""}<button id="again">Start over</button></div></div>`;
+}
+let pool=null;
+$("card").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k!==undefined&&S.picked===null){
+    S.picked=+b.dataset.k;const x=Q[S.i];
+    if(S.picked===x.a)S.score++;else S.wrong.push(S.i);
+    save();draw();
+  }else if(b.id==="next"){S.i++;S.picked=null;save();draw();}
+  else if(b.id==="again"){S={i:0,score:0,picked:null,wrong:[]};save();draw();}
+  else if(b.id==="retry"){
+    const miss=S.wrong.map(k=>Q[k]);Q.length=0;Q.push(...miss);
+    S={i:0,score:0,picked:null,wrong:[]};save();draw();
+  }
+});
+const start=d=>{if(d&&typeof d.i==="number")S=d;draw();};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
